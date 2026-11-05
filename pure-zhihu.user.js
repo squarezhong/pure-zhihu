@@ -2,7 +2,7 @@
 // @name         Pure Zhihu
 // @author       squarezhong
 // @namespace    https://github.com/squarezhong/pure-zhihu
-// @version      0.4.9
+// @version      0.4.10
 // @description  大幅简化知乎：默认进入关注流，隐藏广告、顶栏噪音和指定侧栏模块；严格模式过滤赞同动态及折叠动态入口。
 // @homepageURL  https://github.com/squarezhong/pure-zhihu
 // @supportURL   https://github.com/squarezhong/pure-zhihu/issues
@@ -86,7 +86,7 @@
       if (!target) return;
       const style = document.createElement('style');
       style.id = STYLE_ID;
-      style.dataset.pureZhihuVersion = '0.4.9';
+      style.dataset.pureZhihuVersion = '0.4.10';
       style.textContent = `
         ${AD_MODULES.split(', ').map((selector) => `html.${ACTIVE_CLASS} ${selector}`).join(',\n')} {
           display: none !important;
@@ -181,6 +181,7 @@
       cleanTopChrome();
       cleanSearchDiscovery();
       cleanSidebarBlocks();
+      cleanCreatorHotTopics();
       cleanAdvertisements();
       if (mode === MODE_STRICT && window.location.hostname === 'www.zhihu.com' && /^\/follow\/?$/.test(window.location.pathname)) cleanStrictDynamics();
     }
@@ -279,6 +280,24 @@
         while (block.parentElement && block.parentElement !== root) block = block.parentElement;
         if (block !== root) hide(block);
       }
+    });
+  }
+
+  function cleanCreatorHotTopics() {
+    document.querySelectorAll('.Card').forEach((card) => {
+      if (card.closest(CONTENT_ROOTS) || !getElementLabel(card).includes('创作中心')) return;
+      card.querySelectorAll('*').forEach((label) => {
+        if (label.closest(CONTENT_ROOTS) || getOwnText(label) !== '创作热点') return;
+        // Remove the topic's whole box, stopping before the creator heading or
+        // actions. The enclosing Card must remain available to the user.
+        let block = label;
+        while (block.parentElement && block.parentElement !== card) {
+          const parent = block.parentElement;
+          if (/(创作中心|草稿箱|等你来答)/.test(getElementLabel(parent))) break;
+          block = parent;
+        }
+        hide(block);
+      });
     });
   }
 
