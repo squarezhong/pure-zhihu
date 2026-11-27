@@ -2,7 +2,7 @@
 // @name         Pure Zhihu
 // @author       squarezhong
 // @namespace    https://github.com/squarezhong/pure-zhihu
-// @version      0.4.10
+// @version      0.4.11
 // @description  大幅简化知乎：默认进入关注流，隐藏广告、顶栏噪音和指定侧栏模块；严格模式过滤赞同动态及折叠动态入口。
 // @homepageURL  https://github.com/squarezhong/pure-zhihu
 // @supportURL   https://github.com/squarezhong/pure-zhihu/issues
@@ -86,7 +86,7 @@
       if (!target) return;
       const style = document.createElement('style');
       style.id = STYLE_ID;
-      style.dataset.pureZhihuVersion = '0.4.10';
+      style.dataset.pureZhihuVersion = '0.4.11';
       style.textContent = `
         ${AD_MODULES.split(', ').map((selector) => `html.${ACTIVE_CLASS} ${selector}`).join(',\n')} {
           display: none !important;
@@ -257,8 +257,8 @@
   }
 
   function cleanSidebarBlocks() {
-    // Scope by modules, not every text node in the document or screen coordinates.
-    const candidates = document.querySelectorAll(`${SIDEBAR_ROOTS}, .HotSearchCard, .KfeCollection-CreateSaltCard, .Card`);
+    // Generic cards can contain the same text, e.g. “付费咨询” in an income chart legend.
+    const candidates = document.querySelectorAll(`${SIDEBAR_ROOTS}, .HotSearchCard, .KfeCollection-CreateSaltCard`);
     const titles = new Set();
     candidates.forEach((candidate) => {
       if (candidate.closest(CONTENT_ROOTS)) return;
